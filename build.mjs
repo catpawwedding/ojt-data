@@ -22,6 +22,11 @@ function category(c) {
   for (const [k, re] of CATS) if (re.test(hay)) return k;
   return '其他';
 }
+// 一堂課可屬於多類（例：AI 行銷班同時算 AI 與行銷）；只看課名，避免技能欄雜訊
+function categories(c) {
+  const hit = CATS.filter(([, re]) => re.test(c.n)).map(([k]) => k);
+  return hit.length ? hit : [category(c)];
+}
 
 // 上課時間字串 → 平日晚上 / 平日白天 / 週六 / 週日
 const WD = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 7, '天': 7 };
@@ -58,6 +63,7 @@ const courses = raw.courses.map(c => ({
   st: ST[c.stRaw] || (c.stRaw ? c.stRaw : '招生中'),
   slots: slots(/^訓練期限/.test(c.sch || '') ? '' : c.sch),
   cat: category(c),
+  cats: categories(c),
 }));
 
 const bad = courses.filter(c => !c.n || !c.city || !c.ts || !c.se);
