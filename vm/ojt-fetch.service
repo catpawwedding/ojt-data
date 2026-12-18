@@ -1,0 +1,8 @@
+[Unit]
+Description=產投課程快篩 每日抓課程
+After=network-online.target
+[Service]
+Type=oneshot
+User=antto
+ExecStart=/home/antto/ojt-fetch/ojt-fetch.sh
+TimeoutStartSec=1800

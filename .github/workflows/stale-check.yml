@@ -1,0 +1,25 @@
+# 每天 08:00（台灣）檢查 data.json：超過 2 天沒更新（VM 沒推）或課程 0 筆 → Discord #系統警報
+name: stale-check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 檢查資料新鮮度
+        id: c
+        run: |
+          node -e "
+          const d=require('./data.json');const age=(Date.now()-Date.parse(d.fetchedAt))/36e5;
+          console.log('課程',d.courses.length,'距上次抓',age.toFixed(1),'小時');
+          if(!d.courses.length||!(age<50))process.exit(1);"
+      - name: 失敗通知
+        if: failure()
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          MSG="🟠 產投課程快篩 train.cathome.tw 的課程資料超過 2 天沒更新（或 0 筆）。VM s591-engine 的 ojt-fetch.timer 可能沒跑或官網改版，網站仍顯示舊資料。紀錄：${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          curl -fsS -X POST "https://discord.com/api/v10/channels/1543217298318430249/messages" -H "Authorization: Bot $DISCORD_BOT_TOKEN" -H "Content-Type: application/json" -d "$(node -e 'console.log(JSON.stringify({content:process.argv[1]}))' "$MSG")"

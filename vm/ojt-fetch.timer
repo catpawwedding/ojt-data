@@ -1,0 +1,8 @@
+[Unit]
+Description=產投課程快篩 每天 05:30（台灣）
+[Timer]
+OnCalendar=*-*-* 21:30:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+[Install]
+WantedBy=timers.target
